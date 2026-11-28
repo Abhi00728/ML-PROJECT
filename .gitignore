@@ -10,3 +10,7 @@ Data/*
 *.csv.gz
 *.pkl
 *.joblib
+processed/
+artifacts/
+notebooks/.ipynb_checkpoints/
+
