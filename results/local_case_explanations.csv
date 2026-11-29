@@ -1,0 +1,31 @@
+case,test_index,actual_target,pred_default_prob,rank,feature,scaled_value,shap_log_odds
+High-Risk True Defaulter,19,1,0.5708,1,term_months,1.8331,0.4928
+High-Risk True Defaulter,19,1,0.5708,2,int_rate,0.9592,0.3826
+High-Risk True Defaulter,19,1,0.5708,3,dti,1.5591,0.3031
+High-Risk True Defaulter,19,1,0.5708,4,acc_open_past_24mths,-1.199,-0.183
+High-Risk True Defaulter,19,1,0.5708,5,home_ownership_RENT,1.0,0.1101
+High-Risk True Defaulter,19,1,0.5708,6,grade,0.9921,0.0868
+High-Risk True Defaulter,19,1,0.5708,7,mo_sin_old_rev_tl_op,0.5847,-0.0814
+High-Risk True Defaulter,19,1,0.5708,8,num_actv_rev_tl,1.2786,0.0808
+High-Risk True Defaulter,19,1,0.5708,9,avg_cur_bal,-0.6882,0.0745
+High-Risk True Defaulter,19,1,0.5708,10,mths_since_last_record,1.4083,0.0717
+Low-Risk Fully Paid,1,0,0.0726,1,int_rate,-1.2444,-0.6962
+Low-Risk Fully Paid,1,0,0.0726,2,term_months,-0.5455,-0.1674
+Low-Risk Fully Paid,1,0,0.0726,3,fico_avg,1.5012,-0.1447
+Low-Risk Fully Paid,1,0,0.0726,4,acc_open_past_24mths,1.2981,0.1332
+Low-Risk Fully Paid,1,0,0.0726,5,sub_grade,-1.1747,-0.1278
+Low-Risk Fully Paid,1,0,0.0726,6,total_rev_hi_lim,1.4134,-0.1195
+Low-Risk Fully Paid,1,0,0.0726,7,num_actv_rev_tl,1.2786,0.112
+Low-Risk Fully Paid,1,0,0.0726,8,grade,-1.3352,-0.1005
+Low-Risk Fully Paid,1,0,0.0726,9,open_to_total_acc,2.1033,0.0854
+Low-Risk Fully Paid,1,0,0.0726,10,total_il_high_credit_limit,0.6496,-0.0669
+Borderline Defaulter (Near Threshold),2,1,0.1925,1,int_rate,-0.5825,-0.3089
+Borderline Defaulter (Near Threshold),2,1,0.1925,2,acc_open_past_24mths,-0.8869,-0.2284
+Borderline Defaulter (Near Threshold),2,1,0.1925,3,term_months,-0.5455,-0.2097
+Borderline Defaulter (Near Threshold),2,1,0.1925,4,dti,1.0492,0.1328
+Borderline Defaulter (Near Threshold),2,1,0.1925,5,bc_util,1.3983,0.0999
+Borderline Defaulter (Near Threshold),2,1,0.1925,6,fico_avg,-0.9509,0.085
+Borderline Defaulter (Near Threshold),2,1,0.1925,7,total_il_high_credit_limit,0.0969,0.084
+Borderline Defaulter (Near Threshold),2,1,0.1925,8,home_ownership_RENT,1.0,0.0771
+Borderline Defaulter (Near Threshold),2,1,0.1925,9,num_actv_rev_tl,0.6809,0.0712
+Borderline Defaulter (Near Threshold),2,1,0.1925,10,tot_hi_cred_lim,-1.157,0.0694

@@ -1,0 +1,6 @@
+,decision_tree,random_forest,gradient_boosting,adaboost,xgboost
+decision_tree,1.0,0.5796,0.6066,0.5151,0.5201
+random_forest,0.5796,1.0,0.9054,0.6266,0.6398
+gradient_boosting,0.6066,0.9054,1.0,0.7493,0.7896
+adaboost,0.5151,0.6266,0.7493,1.0,0.6582
+xgboost,0.5201,0.6398,0.7896,0.6582,1.0
