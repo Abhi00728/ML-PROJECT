@@ -1,0 +1,7 @@
+model,params,train_roc_auc,val_roc_auc,overfit_gap,val_pr_auc,val_logloss,val_brier,val_best_f1,best_thresh,fit_time_s,pred_ms_per_1k,model_mb
+xgboost,"{'max_depth': 5, 'learning_rate': 0.03, 'min_child_weight': 20, 'subsample': 0.8, 'colsample_bytree': 0.7, 'reg_alpha': 0.5, 'reg_lambda': 2.0}, best_iter=804",0.7848,0.7368,0.048,0.4351,0.4584,0.1477,0.4695,0.219,12.39,1.31,0.6
+gradient_boosting,"{'n_estimators': 350, 'learning_rate': 0.05, 'max_depth': 5, 'subsample': 0.8, 'max_features': 'sqrt', 'min_samples_leaf': 80}, used_trees=318",0.7622,0.7348,0.0274,0.4312,0.4597,0.1482,0.4672,0.233,45.99,7.83,0.44
+random_forest,"{'n_estimators': 300, 'max_depth': 16, 'min_samples_leaf': 60, 'max_features': 0.2}",0.8015,0.7284,0.073,0.4241,0.463,0.1493,0.4624,0.234,32.5,5.36,18.16
+pca_xgboost,"n_components=49 (95.1% var), best_iter=447",0.7671,0.7283,0.0388,0.4233,0.4632,0.1493,0.4616,0.221,9.02,1.53,0.41
+adaboost,"{'base_depth': 2, 'n_estimators': 180, 'learning_rate': 0.5}",0.7338,0.7282,0.0056,0.4207,0.5217,0.1694,0.4594,0.376,173.96,11.69,0.06
+decision_tree,"{'max_depth': 6, 'min_samples_leaf': 100, 'criterion': 'gini'}",0.7222,0.7125,0.0097,0.39,0.4718,0.1525,0.4465,0.216,2.47,0.09,0.01

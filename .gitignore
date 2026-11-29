@@ -6,11 +6,8 @@ Data/*
 !data/*.parquet
 
 # Block raw data and model binaries anywhere else in the repo
-*.csv
 *.csv.gz
 *.pkl
-*.joblib
-processed/
-artifacts/
 notebooks/.ipynb_checkpoints/
 
+!results/
