@@ -33,12 +33,13 @@ from xgboost import XGBClassifier
 
 MODELS_DIR = "models"
 RESULTS_DIR = "results"
-DROP_COLS = ["target", "issue_year"]
 
 os.makedirs(MODELS_DIR, exist_ok=True)
 os.makedirs(RESULTS_DIR, exist_ok=True)
 
+DROP_COLS = ["target", "issue_year"]
 
+#same as before
 def load_frozen_splits():
     train_df = pd.read_parquet("processed/train.parquet")
     val_df = pd.read_parquet("processed/val.parquet")
@@ -54,19 +55,22 @@ def load_frozen_splits():
     return X_train, X_val, X_test, y_train, y_val, y_test, preprocessor
 
 
+#same as before
 def best_f1_at_threshold(y_true, probs):
     prec, rec, thresh = precision_recall_curve(y_true, probs)
     f1 = (2 * prec[:-1] * rec[:-1]) / (prec[:-1] + rec[:-1] + 1e-12)
     idx = int(np.argmax(f1))
     return float(f1[idx]), float(thresh[idx])
 
-
+#helper function to evaluate a model that has already been trained..!
 def evaluate_fitted(name, model, X_tr, y_train, X_va, y_val, fit_time, params_str=""):
     train_probs = model.predict_proba(X_tr)[:, 1]
+
     t0 = time.perf_counter()
     val_probs = model.predict_proba(X_va)[:, 1]
     pred_ms_per_1k = ((time.perf_counter() - t0) / len(y_val)) * 1e6
 
+    #calculate metrics..!
     train_auc = roc_auc_score(y_train, train_probs)
     val_auc = roc_auc_score(y_val, val_probs)
     val_pr = average_precision_score(y_val, val_probs)
@@ -76,7 +80,7 @@ def evaluate_fitted(name, model, X_tr, y_train, X_va, y_val, fit_time, params_st
 
     return {
         "model": name,
-        "params": params_str,
+        "params": params_str,                   #for tracking the model
         "train_roc_auc": round(train_auc, 4),
         "val_roc_auc": round(val_auc, 4),
         "overfit_gap": round(train_auc - val_auc, 4),
@@ -91,12 +95,16 @@ def evaluate_fitted(name, model, X_tr, y_train, X_va, y_val, fit_time, params_st
 
 
 def save_winner(save_name, pipe_steps, model, row):
+    #attach the newly fitted model to existing pipeline..!
     full_pipe = Pipeline(pipe_steps + [("model", model)])
+
     path = os.path.join(MODELS_DIR, f"tuned_{save_name}.joblib")
     joblib.dump(full_pipe, path, compress=3)
+
     row["model_mb"] = round(os.path.getsize(path) / (1024 ** 2), 2)
+
     print(
-        f"  ★ WINNER [{save_name}]: Val AUC={row['val_roc_auc']:.4f} "
+        f"o—{{::::::::::::::::::> WINNER [{save_name}]: Val AUC={row['val_roc_auc']:.4f} "
         f"(gap {row['overfit_gap']:+.4f}) | PR-AUC={row['val_pr_auc']:.4f} | "
         f"Fit={row['fit_time_s']}s | Size={row['model_mb']} MB\n"
         f"    Params: {row['params']}"
@@ -104,6 +112,7 @@ def save_winner(save_name, pipe_steps, model, row):
     return row
 
 
+#the generic grid search helper function..!
 def run_sweep(family_name, candidates, X_tr, y_train, X_va, y_val, fit_kwargs=None):
     print(f"\n================ TUNING: {family_name} ({len(candidates)} configs) ================")
     logs = []
@@ -154,9 +163,9 @@ def main():
     all_logs = []
     winners = []
 
-    # ------------------------------------------------------------------
-    # 1. DECISION TREE (10 targeted configs)
-    # ------------------------------------------------------------------
+    #------------------------------------------------------------------
+    # 1) Decision Trees (10 targeted configs)
+    #------------------------------------------------------------------
     dt_grid = [
         {"max_depth": 6,  "min_samples_leaf": 100, "criterion": "gini"},
         {"max_depth": 8,  "min_samples_leaf": 100, "criterion": "gini"},
@@ -169,14 +178,16 @@ def main():
         {"max_depth": 12, "min_samples_leaf": 200, "criterion": "entropy", "ccp_alpha": 1e-4},
         {"max_depth": 12, "min_samples_leaf": 150, "criterion": "gini",    "ccp_alpha": 2e-4},
     ]
+
     dt_cands = [(p, DecisionTreeClassifier(**p, random_state=42)) for p in dt_grid]
+
     m, row, logs = run_sweep("decision_tree", dt_cands, X_tr_proc, y_train, X_va_proc, y_val)
     all_logs.extend(logs)
     winners.append(save_winner("decision_tree", [("prep", preprocessor)], m, row))
 
-    # ------------------------------------------------------------------
-    # 2. RANDOM FOREST (6 targeted configs)
-    # ------------------------------------------------------------------
+    #------------------------------------------------------------------
+    #2) Random Forest (6 targeted configs)
+    #------------------------------------------------------------------
     rf_grid = [
         {"n_estimators": 200, "max_depth": 12, "min_samples_leaf": 50,  "max_features": "sqrt"},
         {"n_estimators": 200, "max_depth": 16, "min_samples_leaf": 50,  "max_features": "sqrt"},
@@ -186,13 +197,14 @@ def main():
         {"n_estimators": 300, "max_depth": 16, "min_samples_leaf": 60,  "max_features": 0.20},
     ]
     rf_cands = [(p, RandomForestClassifier(**p, n_jobs=-1, random_state=42)) for p in rf_grid]
+
     m, row, logs = run_sweep("random_forest", rf_cands, X_tr_proc, y_train, X_va_proc, y_val)
     all_logs.extend(logs)
     winners.append(save_winner("random_forest", [("prep", preprocessor)], m, row))
 
-    # ------------------------------------------------------------------
-    # 3. ADABOOST (4 high-impact configs)
-    # ------------------------------------------------------------------
+    #------------------------------------------------------------------
+    #3) ADABoost (4 high-impact configs)
+    #------------------------------------------------------------------
     ada_grid = [
         {"base_depth": 1, "n_estimators": 150, "learning_rate": 0.8},
         {"base_depth": 2, "n_estimators": 120, "learning_rate": 0.3},
@@ -200,12 +212,8 @@ def main():
         {"base_depth": 3, "n_estimators": 120, "learning_rate": 0.2},
     ]
     ada_cands = [
-        (
-            p,
-            AdaBoostClassifier(
-                estimator=DecisionTreeClassifier(
-                    max_depth=p["base_depth"], min_samples_leaf=50, random_state=42
-                ),
+        (p,AdaBoostClassifier(
+                estimator=DecisionTreeClassifier(max_depth=p["base_depth"], min_samples_leaf=50, random_state=42),
                 n_estimators=p["n_estimators"],
                 learning_rate=p["learning_rate"],
                 random_state=42,
@@ -213,13 +221,14 @@ def main():
         )
         for p in ada_grid
     ]
+
     m, row, logs = run_sweep("adaboost", ada_cands, X_tr_proc, y_train, X_va_proc, y_val)
     all_logs.extend(logs)
     winners.append(save_winner("adaboost", [("prep", preprocessor)], m, row))
 
-    # ------------------------------------------------------------------
-    # 4. GRADIENT BOOSTING (5 configs with max_features + early stopping)
-    # ------------------------------------------------------------------
+    #------------------------------------------------------------------
+    #4) Gradient Boosting (5 configs with max_features + early stopping)
+    #------------------------------------------------------------------
     gb_grid = [
         {"n_estimators": 300, "learning_rate": 0.08, "max_depth": 3, "subsample": 0.8, "max_features": "sqrt", "min_samples_leaf": 50},
         {"n_estimators": 300, "learning_rate": 0.05, "max_depth": 4, "subsample": 0.8, "max_features": "sqrt", "min_samples_leaf": 50},
@@ -228,21 +237,17 @@ def main():
         {"n_estimators": 250, "learning_rate": 0.08, "max_depth": 5, "subsample": 0.8, "max_features": 0.3,    "min_samples_leaf": 100},
     ]
     gb_cands = [
-        (
-            p,
-            GradientBoostingClassifier(
-                **p, n_iter_no_change=15, validation_fraction=0.1, random_state=42
-            ),
-        )
+        (p,GradientBoostingClassifier(**p, n_iter_no_change=15, validation_fraction=0.1, random_state=42),)
         for p in gb_grid
     ]
+
     m, row, logs = run_sweep("gradient_boosting", gb_cands, X_tr_proc, y_train, X_va_proc, y_val)
     all_logs.extend(logs)
     winners.append(save_winner("gradient_boosting", [("prep", preprocessor)], m, row))
 
-    # ------------------------------------------------------------------
-    # 5. XGBOOST (10 configs with hist + early stopping)
-    # ------------------------------------------------------------------
+    #------------------------------------------------------------------
+    #5) XGBoost (10 configs with hist + early stopping)
+    #------------------------------------------------------------------
     xgb_grid = [
         {"max_depth": 4, "learning_rate": 0.03, "min_child_weight": 20,  "subsample": 0.8,  "colsample_bytree": 0.7,  "reg_alpha": 0.0, "reg_lambda": 1.0},
         {"max_depth": 4, "learning_rate": 0.03, "min_child_weight": 50,  "subsample": 0.8,  "colsample_bytree": 0.6,  "reg_alpha": 1.0, "reg_lambda": 5.0},
@@ -256,35 +261,22 @@ def main():
         {"max_depth": 5, "learning_rate": 0.02, "min_child_weight": 40,  "subsample": 0.8,  "colsample_bytree": 0.65, "reg_alpha": 1.0, "reg_lambda": 5.0},
     ]
     xgb_cands = [
-        (
-            p,
-            XGBClassifier(
-                **p,
-                n_estimators=1500,
-                tree_method="hist",
-                eval_metric="auc",
-                early_stopping_rounds=40,
-                n_jobs=-1,
-                random_state=42,
-            ),
+        (p,XGBClassifier(**p, n_estimators=1500, tree_method="hist", eval_metric="auc",
+                early_stopping_rounds=40, n_jobs=-1, random_state=42
+            )
         )
         for p in xgb_grid
     ]
-    best_xgb, row, logs = run_sweep(
-        "xgboost",
-        xgb_cands,
-        X_tr_proc,
-        y_train,
-        X_va_proc,
-        y_val,
-        fit_kwargs={"eval_set": [(X_va_proc, y_val)], "verbose": False},
-    )
+
+    best_xgb, row, logs = run_sweep("xgboost", xgb_cands, X_tr_proc, y_train, X_va_proc, y_val,
+                                    fit_kwargs={"eval_set": [(X_va_proc, y_val)], "verbose": False},
+                                )
     all_logs.extend(logs)
     winners.append(save_winner("xgboost", [("prep", preprocessor)], best_xgb, row))
 
-    # ------------------------------------------------------------------
-    # 6. PCA DIMENSIONALITY SWEEP (with winning XGBoost params)
-    # ------------------------------------------------------------------
+    #------------------------------------------------------------------
+    #6) PCA Dimensinaltiy sweep (with winning XGBoost params)
+    #------------------------------------------------------------------
     print("\n================ TUNING: PCA n_components SWEEP ================")
     pca_full = PCA(n_components=0.95, random_state=42)
     X_tr_pca_full = pca_full.fit_transform(X_tr_proc).astype(np.float32)
@@ -303,16 +295,10 @@ def main():
     best_k = max_k
 
     for k in k_values:
-        cum_var = float(evr[:k].sum())
-        clf = XGBClassifier(
-            **best_xgb_params,
-            n_estimators=1500,
-            tree_method="hist",
-            eval_metric="auc",
-            early_stopping_rounds=40,
-            n_jobs=-1,
-            random_state=42,
-        )
+        cumulative_var = float(evr[:k].sum())
+        clf = XGBClassifier(**best_xgb_params, n_estimators=1500, tree_method="hist", eval_metric="auc",
+                                early_stopping_rounds=40, n_jobs=-1, random_state=42
+                            )
         t0 = time.perf_counter()
         clf.fit(
             X_tr_pca_full[:, :k],
@@ -321,13 +307,13 @@ def main():
             verbose=False,
         )
         fit_time = time.perf_counter() - t0
-        params_str = f"n_components={k} ({cum_var*100:.1f}% var), best_iter={clf.best_iteration}"
+        params_str = f"n_components={k} ({cumulative_var*100:.1f}% var), best_iter={clf.best_iteration}"
         row = evaluate_fitted(
             "pca_xgboost", clf, X_tr_pca_full[:, :k], y_train, X_va_pca_full[:, :k], y_val, fit_time, params_str
         )
         all_logs.append(row)
         print(
-            f"  [k={k:3d} | {cum_var*100:5.1f}% var] Val AUC={row['val_roc_auc']:.4f} "
+            f"  [k={k:3d} | {cumulative_var*100:5.1f}% var] Val AUC={row['val_roc_auc']:.4f} "
             f"(Train={row['train_roc_auc']:.4f}, gap={row['overfit_gap']:+.4f}) | "
             f"PR={row['val_pr_auc']:.4f} | {row['fit_time_s']}s"
         )
@@ -369,9 +355,7 @@ def main():
         save_winner("pca_xgboost", [("prep", preprocessor), ("pca", best_pca)], best_pca_model, best_pca_row)
     )
 
-    # ------------------------------------------------------------------
-    # Save Full Tuning Log & Winners Leaderboard
-    # ------------------------------------------------------------------
+    #Save the entire tuning log & print the results..!
     pd.DataFrame(all_logs).to_csv(os.path.join(RESULTS_DIR, "tuning_log.csv"), index=False)
 
     win_df = pd.DataFrame(winners).sort_values("val_roc_auc", ascending=False)
