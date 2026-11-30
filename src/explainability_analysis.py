@@ -10,12 +10,12 @@ models on the frozen LendingClub splits:
   5. Partial Dependence Curves for top consensus features across models
 
 Outputs:
-  - docs/explainability_plots/*.png
-  - results/pca_top_loadings.csv
-  - results/global_feature_importance.csv
-  - results/model_importance_rank_corr.csv
-  - results/shap_global_importance.csv
-  - results/local_case_explanations.csv
+  - results/explainability_analysis/explainability_plots/*.png
+  - results/explainability_analysis/explainability_csv/pca_top_loadings.csv
+  - results/explainability_analysis/explainability_csv/global_feature_importance.csv
+  - results/explainability_analysis/explainability_csv/model_importance_rank_corr.csv
+  - results/explainability_analysis/explainability_csv/shap_global_importance.csv
+  - results/explainability_analysis/explainability_csv/local_case_explanations.csv
 """
 
 import os
@@ -44,10 +44,11 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 MODELS_DIR = ROOT / "models"
-RESULTS_DIR = ROOT / "results"
-PLOTS_DIR = ROOT / "docs" / "explainability_plots"
+EXPLAIN_DIR = ROOT / "results" / "explainability_analysis"
+RESULTS_DIR = EXPLAIN_DIR / "explainability_csv"
+PLOTS_DIR = EXPLAIN_DIR / "explainability_plots"
 PLOTS_DIR.mkdir(parents=True, exist_ok=True)
-RESULTS_DIR.mkdir(exist_ok=True)
+RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
 DROP_COLS = ["target", "issue_year"]
 RANDOM_STATE = 42
@@ -173,7 +174,7 @@ def analyze_pca_loadings(pca, feat_names):
     plt.tight_layout()
     plt.savefig(PLOTS_DIR / "01_pca_loadings.png", dpi=180, bbox_inches="tight")
     plt.close()
-    print("Saved 01_pca_loadings.png and results/pca_top_loadings.csv")
+    print("Saved 01_pca_loadings.png and pca_top_loadings.csv")
     return df_pca
 
 

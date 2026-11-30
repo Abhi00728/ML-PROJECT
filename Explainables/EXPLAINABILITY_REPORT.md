@@ -7,8 +7,8 @@
 ---
 
 ## 1. PCA Component Interpretability
-* **Plot:** `docs/explainability_plots/01_pca_loadings.png`
-* **Table:** `results/pca_top_loadings.csv`
+* **Plot:** `results/explainability_analysis/explainability_plots/01_pca_loadings.png`
+* **Table:** `results/explainability_analysis/explainability_csv/pca_top_loadings.csv`
 
 | Component | Variance Explained | Dominant Feature Cluster | Interpretation |
 | :--- | :--- | :--- | :--- |
@@ -21,8 +21,8 @@
 ---
 
 ## 2. Global Feature Importance & Cross-Model Agreement
-* **Plot:** `docs/explainability_plots/02_global_feature_importance_comparison.png`
-* **Tables:** `results/global_feature_importance.csv`, `results/model_importance_rank_corr.csv`
+* **Plot:** `results/explainability_analysis/explainability_plots/02_global_feature_importance_comparison.png`
+* **Tables:** `results/explainability_analysis/explainability_csv/global_feature_importance.csv`, `results/explainability_analysis/explainability_csv/model_importance_rank_corr.csv`
 
 ### Top Consensus Risk Drivers (Normalized Mean Importance)
 1. **`int_rate`** (0.346 mean) — Ranked #1 across almost all models; Decision Tree (0.752) and AdaBoost (0.586) rely heavily on it.
@@ -38,8 +38,8 @@
 ---
 
 ## 3. Global SHAP Explainability (Magnitude & Direction)
-* **Plots:** `docs/explainability_plots/03_shap_summary_xgboost.png`, `docs/explainability_plots/04_shap_mean_abs_comparison.png`
-* **Table:** `results/shap_global_importance.csv`
+* **Plots:** `results/explainability_analysis/explainability_plots/03_shap_summary_xgboost.png`, `results/explainability_analysis/explainability_plots/04_shap_mean_abs_comparison.png`
+* **Table:** `results/explainability_analysis/explainability_csv/shap_global_importance.csv`
 
 Using `shap.TreeExplainer` on a stratified test sample (`n=2,000` for XGBoost, Gradient Boosting, Decision Tree; `n=250` for Random Forest):
 * **Top Global SHAP Features (Mean |SHAP| across models):** `int_rate` (0.158), `term_months` (0.131), `dti` (0.065), `sub_grade` (0.055), `acc_open_past_24mths` (0.051), `grade` (0.050), `fico_avg` (0.046).
@@ -51,8 +51,8 @@ Using `shap.TreeExplainer` on a stratified test sample (`n=2,000` for XGBoost, G
 ---
 
 ## 4. Local SHAP Explanations (Individual Borrowers)
-* **Plot:** `docs/explainability_plots/05_shap_local_cases.png`
-* **Table:** `results/local_case_explanations.csv`
+* **Plot:** `results/explainability_analysis/explainability_plots/05_shap_local_cases.png`
+* **Table:** `results/explainability_analysis/explainability_csv/local_case_explanations.csv`
 
 | Case (Test Index) | Actual Target | XGBoost P(Default) | Top Positive Risk Drivers (Log-Odds) | Top Protective Drivers (Log-Odds) |
 | :--- | :--- | :--- | :--- | :--- |
@@ -65,7 +65,7 @@ Using `shap.TreeExplainer` on a stratified test sample (`n=2,000` for XGBoost, G
 ---
 
 ## 5. Partial Dependence Curves Across Models
-* **Plot:** `docs/explainability_plots/06_partial_dependence_curves.png`
+* **Plot:** `results/explainability_analysis/explainability_plots/06_partial_dependence_curves.png`
 
 1D Partial Dependence plots for the top 4 continuous/ordinal features (`int_rate`, `dti`, `sub_grade`, `acc_open_past_24mths`) across **XGBoost, Gradient Boosting, Random Forest, and Decision Tree** (all evaluated on the same `predict_proba` probability scale) show:
 * **`int_rate`:** Monotonic, steep increase in predicted default probability across all models; Decision Tree exhibits coarse step jumps (`max_depth=6`), whereas XGBoost and Gradient Boosting trace smooth, well-calibrated curves.
