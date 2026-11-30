@@ -1,0 +1,25 @@
+model,label,train_fraction,n_samples,fit_time_s,pca_fit_time_s,peak_train_ram_mb,val_roc_auc,val_pr_auc
+decision_tree,Decision Tree,0.1,14000,0.223,0.0,0.51,0.6955,0.371
+random_forest,Random Forest,0.1,14000,4.349,0.0,7.26,0.7224,0.4116
+adaboost,AdaBoost,0.1,14000,17.285,0.0,0.78,0.7162,0.4056
+gradient_boosting,Gradient Boosting,0.1,14000,6.25,0.0,1.5,0.7249,0.4125
+xgboost,XGBoost,0.1,14000,7.981,0.0,0.04,0.7182,0.4048
+pca_xgboost,PCA + XGBoost,0.1,14000,3.287,0.044,13.89,0.718,0.4068
+decision_tree,Decision Tree,0.25,35000,0.651,0.0,1.22,0.7042,0.3814
+random_forest,Random Forest,0.25,35000,10.156,0.0,16.98,0.7259,0.4175
+adaboost,AdaBoost,0.25,35000,49.019,0.0,1.69,0.7246,0.4136
+gradient_boosting,Gradient Boosting,0.25,35000,16.079,0.0,3.58,0.7309,0.4243
+xgboost,XGBoost,0.25,35000,5.327,0.0,0.04,0.7288,0.421
+pca_xgboost,PCA + XGBoost,0.25,35000,2.42,0.017,17.81,0.7238,0.4146
+decision_tree,Decision Tree,0.5,70000,1.522,0.0,2.42,0.7085,0.3871
+random_forest,Random Forest,0.5,70000,26.335,0.0,33.47,0.7275,0.4216
+adaboost,AdaBoost,0.5,70000,106.241,0.0,3.19,0.7262,0.4188
+gradient_boosting,Gradient Boosting,0.5,70000,42.18,0.0,7.07,0.7331,0.4304
+xgboost,XGBoost,0.5,70000,14.912,0.0,0.07,0.7338,0.4311
+pca_xgboost,PCA + XGBoost,0.5,70000,5.496,0.036,26.2,0.7273,0.4204
+decision_tree,Decision Tree,1.0,140000,3.74,0.0,4.83,0.7125,0.39
+random_forest,Random Forest,1.0,140000,70.349,0.0,64.81,0.7284,0.4241
+adaboost,AdaBoost,1.0,140000,224.953,0.0,6.19,0.7282,0.4207
+gradient_boosting,Gradient Boosting,1.0,140000,70.705,0.0,13.79,0.735,0.4326
+xgboost,XGBoost,1.0,140000,16.865,0.0,0.14,0.7368,0.4351
+pca_xgboost,PCA + XGBoost,1.0,140000,9.488,0.086,52.37,0.7283,0.4234

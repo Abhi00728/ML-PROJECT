@@ -26,14 +26,16 @@ HOW TO RUN (from the ML-PROJECT repository root):
     python3 src/modelEfficiency_annalysis.py
 
 WHERE OUTPUTS ARE STORED:
-    - results/efficiency_master_summary.csv
-    - results/efficiency_scaling_curve.csv
-    - results/efficiency_pca_and_tuning_comparison.csv
-    - docs/efficiency_plots/01_efficiency_overview_bars.png
-    - docs/efficiency_plots/02_pareto_tradeoff_analysis.png
-    - docs/efficiency_plots/03_complexity_vs_efficiency.png
-    - docs/efficiency_plots/04_data_scaling_curves.png
-    - docs/efficiency_plots/05_pca_and_baseline_vs_tuned_efficiency.png
+    - results/efficiency_analysis/efficiency_results/
+        ├── efficiency_master_summary.csv
+        ├── efficiency_scaling_curve.csv
+        └── efficiency_pca_and_tuning_comparison.csv
+    - results/efficiency_analysis/efficiency_plots/
+        ├── 01_efficiency_overview_bars.png
+        ├── 02_pareto_tradeoff_analysis.png
+        ├── 03_complexity_vs_efficiency.png
+        ├── 04_data_scaling_curves.png
+        └── 05_pca_and_baseline_vs_tuned_efficiency.png
 """
 
 import gc
@@ -65,10 +67,14 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 MODELS_DIR = ROOT / "models"
-RESULTS_DIR = ROOT / "results"
-PLOTS_DIR = ROOT / "docs" / "efficiency_plots"
+RESULTS_DIR = ROOT / "results"  # Existing benchmark/tuning CSVs live here
+
+EFF_BASE_DIR = RESULTS_DIR / "efficiency_analysis"
+EFF_RESULTS_DIR = EFF_BASE_DIR / "efficiency_results"
+PLOTS_DIR = EFF_BASE_DIR / "efficiency_plots"
+
+EFF_RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 PLOTS_DIR.mkdir(parents=True, exist_ok=True)
-RESULTS_DIR.mkdir(exist_ok=True)
 
 DROP_COLS = ["target", "issue_year"]
 RANDOM_STATE = 42
@@ -377,7 +383,7 @@ def run_data_scaling_experiment(pipelines, X_tr_proc, y_train, X_va_proc, y_val)
     Refit every winning model configuration across 4 training data sizes on
     this exact machine. Returns:
       - scaling_df: full table of fit_time_s, peak_train_ram_mb, val_roc_auc
-      - full_fit_times: dict of same-hardware 100% training times + peak train RAM
+      - full_train_stats: dict of same-hardware 100% training times + peak train RAM
     """
     fractions = [0.10, 0.25, 0.50, 1.00]
     rows = []
@@ -453,7 +459,7 @@ def run_data_scaling_experiment(pipelines, X_tr_proc, y_train, X_va_proc, y_val)
                 }
 
     scaling_df = pd.DataFrame(rows)
-    scaling_df.to_csv(RESULTS_DIR / "efficiency_scaling_curve.csv", index=False)
+    scaling_df.to_csv(EFF_RESULTS_DIR / "efficiency_scaling_curve.csv", index=False)
     return scaling_df, full_train_stats
 
 
@@ -515,12 +521,12 @@ def build_pca_and_tuning_comparison(master_df):
     })
 
     comp_df = pd.DataFrame(rows)
-    comp_df.to_csv(RESULTS_DIR / "efficiency_pca_and_tuning_comparison.csv", index=False)
+    comp_df.to_csv(EFF_RESULTS_DIR / "efficiency_pca_and_tuning_comparison.csv", index=False)
     return comp_df
 
 
 # ======================================================================
-# 5. VISUALIZATIONS (SAVED TO docs/efficiency_plots/)
+# 5. VISUALIZATIONS (SAVED TO results/efficiency_analysis/efficiency_plots/)
 # ======================================================================
 def plot_efficiency_overview(master_df):
     """Plot 1: Training time, inference latency, and model size across all 6 tuned models."""
@@ -817,13 +823,13 @@ def main():
     master_df["pareto_size"] = mark_pareto_frontier(master_df, "compressed_mb")
 
     master_df = master_df.sort_values("test_roc_auc", ascending=False).reset_index(drop=True)
-    master_df.to_csv(RESULTS_DIR / "efficiency_master_summary.csv", index=False)
+    master_df.to_csv(EFF_RESULTS_DIR / "efficiency_master_summary.csv", index=False)
 
     # 4. Build PCA & tuning efficiency comparison table
     comp_df = build_pca_and_tuning_comparison(master_df)
 
     # 5. Generate all 5 report-ready figures
-    print("\nGenerating efficiency visualizations -> docs/efficiency_plots/ ...")
+    print(f"\nGenerating efficiency visualizations -> {PLOTS_DIR} ...")
     plot_efficiency_overview(master_df)
     plot_pareto_tradeoffs(master_df)
     plot_complexity_vs_efficiency(master_df)
@@ -854,7 +860,7 @@ def main():
     print(f"  3. Smallest Footprint       : {smallest_mod['label']} ({smallest_mod['compressed_mb']} MB compressed / "
           f"{smallest_mod['uncompressed_mb']} MB raw)")
     print(f"  4. Universally Pareto-Opt   : {', '.join(pareto_all) if pareto_all else 'See per-axis Pareto flags'}")
-    print(f"\nAll CSVs saved to: {RESULTS_DIR}")
+    print(f"\nAll CSVs saved to : {EFF_RESULTS_DIR}")
     print(f"All plots saved to: {PLOTS_DIR}")
 
 

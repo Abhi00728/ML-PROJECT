@@ -2,4 +2,4 @@ comparison,raw_val_auc,pca_val_auc,auc_delta,raw_fit_s,pca_fit_s,speedup_x,raw_m
 Baseline Decision Tree,0.7088,0.7001,-0.0087,3.0,5.08,0.59,0.02,0.05
 Baseline Random Forest,0.7275,0.7211,-0.0064,8.28,15.61,0.53,13.4,11.41
 Baseline XGBoost,0.7344,0.727,-0.0074,5.77,3.43,1.68,0.17,0.2
-Tuned XGBoost (Sealed Test),0.7381,0.7284,-0.0097,69.27,44.21,1.57,0.595,0.409
+Tuned XGBoost (Sealed Test),0.7381,0.7284,-0.0097,16.87,9.49,1.78,0.595,0.409
