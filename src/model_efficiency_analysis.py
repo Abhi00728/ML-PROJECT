@@ -1,26 +1,5 @@
 """
-Option C: Model Efficiency Analysis
------------------------------------
-WHAT THIS ANALYSIS DOES:
-  Systematically evaluates computational cost, structural complexity, and the
-  predictive performance vs. efficiency trade-off across all 6 tuned models
-  (decision_tree, random_forest, adaboost, gradient_boosting, xgboost, pca_xgboost)
-  on the frozen LendingClub splits:
-    1. Model Size & Structural Complexity:
-       - Compressed (.joblib) & uncompressed disk size (MB)
-       - Input dimensions (147 vs 49 PCA), tree count, total nodes, leaves, tree depth
-    2. Controlled Computational Cost (same hardware):
-       - Fresh local training time on 100% of X_train (140,000 rows)
-       - Batch inference latency (ms / 1,000 loans) & throughput (loans/sec) on sealed X_test
-       - Single-loan end-to-end Pipeline latency (ms/loan, simulating Streamlit UI)
-       - Peak memory allocation during batch inference (MB via tracemalloc)
-    3. Performance vs. Efficiency Trade-Off & Pareto Frontier:
-       - Sealed Test ROC-AUC & PR-AUC vs. fit time, inference latency, and model size
-       - Identifies Pareto-optimal models (no other model is both faster/smaller AND more accurate)
-    4. Data Scaling Efficiency Curves:
-       - Training time & Val ROC-AUC across 10%, 25%, 50%, and 100% of X_train
-    5. Dimensionality Reduction (PCA) & Tuning Efficiency Impact:
-       - Compares Raw vs. PCA counterparts and Baseline vs. Tuned efficiency shifts
+ Model Efficiency Analysis
 
 HOW TO RUN (from the ML-PROJECT repository root):
     python3 src/modelEfficiency_annalysis.py
@@ -67,7 +46,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 MODELS_DIR = ROOT / "models"
-RESULTS_DIR = ROOT / "results"  # Existing benchmark/tuning CSVs live here
+RESULTS_DIR = ROOT / "results"  
 
 EFF_BASE_DIR = RESULTS_DIR / "efficiency_analysis"
 EFF_RESULTS_DIR = EFF_BASE_DIR / "efficiency_results"
@@ -106,10 +85,8 @@ MODEL_COLORS = {
     "pca_xgboost": "#b07aa1",
 }
 
-
-# ======================================================================
 # 1. DATA & MODEL LOADING HELPERS
-# ======================================================================
+
 def load_splits_and_preprocessor():
     """Load frozen train/val/test parquets and fitted preprocessor."""
     train_df = pd.read_parquet(ROOT / "processed" / "train.parquet")
@@ -195,9 +172,8 @@ def load_tuned_pipelines(preprocessor, X_tr_proc, y_train, X_va_proc, y_val):
     return pipelines
 
 
-# ======================================================================
 # 2. COMPLEXITY, SIZE & LATENCY MEASUREMENT
-# ======================================================================
+
 def extract_model_complexity(name, pipe, n_proc_features):
     """Extract tree count, node/leaf counts, tree depth, and active input dimension."""
     clf = pipe.named_steps["model"]
@@ -375,9 +351,8 @@ def clone_fixed_budget_estimator(name, fitted_clf):
     return est
 
 
-# ======================================================================
 # 3. DATA SCALING EFFICIENCY EXPERIMENT (10%, 25%, 50%, 100% OF X_TRAIN)
-# ======================================================================
+
 def run_data_scaling_experiment(pipelines, X_tr_proc, y_train, X_va_proc, y_val):
     """
     Refit every winning model configuration across 4 training data sizes on
@@ -463,9 +438,8 @@ def run_data_scaling_experiment(pipelines, X_tr_proc, y_train, X_va_proc, y_val)
     return scaling_df, full_train_stats
 
 
-# ======================================================================
 # 4. PARETO FRONTIER & PCA / BASELINE COMPARISON
-# ======================================================================
+
 def mark_pareto_frontier(df, cost_col, metric_col="test_roc_auc"):
     """Return boolean Series marking models on the Pareto frontier (min cost, max metric)."""
     order = df.sort_values([cost_col, metric_col], ascending=[True, False])
@@ -525,9 +499,8 @@ def build_pca_and_tuning_comparison(master_df):
     return comp_df
 
 
-# ======================================================================
 # 5. VISUALIZATIONS (SAVED TO results/efficiency_analysis/efficiency_plots/)
-# ======================================================================
+
 def plot_efficiency_overview(master_df):
     """Plot 1: Training time, inference latency, and model size across all 6 tuned models."""
     df = master_df.sort_values("test_roc_auc", ascending=True)
@@ -759,9 +732,8 @@ def plot_pca_and_tuning_efficiency(comp_df, master_df):
     print("Saved 05_pca_and_baseline_vs_tuned_efficiency.png")
 
 
-# ======================================================================
 # 6. MAIN EXECUTION
-# ======================================================================
+
 def main():
     print("=================================================================")
     print("  OPTION C: MODEL EFFICIENCY ANALYSIS (LENDINGCLUB BENCHMARK)")
